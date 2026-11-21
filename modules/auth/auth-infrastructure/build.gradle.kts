@@ -19,6 +19,7 @@ dependencies {
     testImplementation(libs.bundles.testing)
     testImplementation(libs.jakartaee.web.api)
     testImplementation(libs.testcontainers)
+    testImplementation(libs.testcontainers.junit.jupiter)
     testImplementation(libs.redisson)
     testRuntimeOnly(libs.yasson)
     // The JAX-RS implementation Liberty runs, so a test can build the responses a resource or a filter returns.

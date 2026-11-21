@@ -15,4 +15,5 @@ dependencies {
     testImplementation(libs.bundles.testing)
     testImplementation(libs.jakartaee.web.api)
     testImplementation(libs.testcontainers)
+    testImplementation(libs.testcontainers.junit.jupiter)
 }

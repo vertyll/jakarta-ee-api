@@ -10,6 +10,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
 import com.vertyll.jakartaeeapi.user.domain.UserAccount;
@@ -26,11 +28,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** The accounts' repository against a real MongoDB, the version the local setup runs. */
+@Testcontainers
 class MongoUserRepositoryTest {
     private static final int MONGO_PORT = 27_017;
 
-    // The @AfterAll method stops the container.
-    @SuppressWarnings("resource")
+    @Container
     private static final GenericContainer<?> MONGO =
             new GenericContainer<>(DockerImageName.parse("mongo:9")).withStartupTimeout(Duration.ofMinutes(2))
                 .withStartupAttempts(3)
@@ -40,16 +42,14 @@ class MongoUserRepositoryTest {
     private MongoUserRepository repository;
 
     @BeforeAll
-    static void start() {
-        MONGO.start();
+    static void connect() {
         client = MongoClients
             .create(MongoProducer.settings("mongodb://" + MONGO.getHost() + ":" + MONGO.getMappedPort(MONGO_PORT)));
     }
 
     @AfterAll
-    static void stop() {
+    static void disconnect() {
         client.close();
-        MONGO.stop();
     }
 
     @BeforeEach

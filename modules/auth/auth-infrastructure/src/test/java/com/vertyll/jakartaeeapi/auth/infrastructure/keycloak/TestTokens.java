@@ -31,6 +31,7 @@ final class TestTokens {
         return new KeycloakTokenVerifier(new ImmutableJWKSet<>(new JWKSet(key.toPublicJWK())), ISSUER, AUDIENCE);
     }
 
+    // Nimbus takes the issue and expiry times as java.util.Date.
     @SuppressWarnings(
         {
             "JavaUtilDate",

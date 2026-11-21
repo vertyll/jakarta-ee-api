@@ -57,7 +57,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         // The container injects every field.
     }
 
-    // For tests, which have no container to fill the fields.
+    // For tests, which have no container to fill the fields, so it assigns the injected ones itself.
     @SuppressWarnings("UnnecessaryAssignment")
     AuthenticationFilter(
         TokenAuthenticationUseCase tokens,

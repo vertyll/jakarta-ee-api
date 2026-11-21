@@ -23,6 +23,8 @@ import org.redisson.client.codec.Codec;
 import org.redisson.client.codec.StringCodec;
 import org.redisson.config.Config;
 import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 import com.vertyll.jakartaeeapi.auth.domain.TokenPair;
 
@@ -34,9 +36,9 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+@Testcontainers
 class SharedRefreshesTest {
-    // The @AfterAll method stops the container.
-    @SuppressWarnings("resource")
+    @Container
     private static final GenericContainer<?> REDIS =
             new GenericContainer<>("redis:8-alpine").withStartupTimeout(Duration.ofMinutes(2))
                 .withStartupAttempts(3)
@@ -45,17 +47,15 @@ class SharedRefreshesTest {
     private static RedissonClient redis;
 
     @BeforeAll
-    static void startRedis() {
-        REDIS.start();
+    static void connect() {
         Config config = new Config();
         config.useSingleServer().setAddress("redis://" + REDIS.getHost() + ":" + REDIS.getMappedPort(6379));
         redis = Redisson.create(config);
     }
 
     @AfterAll
-    static void stopRedis() {
+    static void disconnect() {
         redis.shutdown();
-        REDIS.stop();
     }
 
     @Test
