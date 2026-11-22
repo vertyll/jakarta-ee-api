@@ -44,7 +44,8 @@ sequenceDiagram
 The browser holds only the session cookie, `__Host-JAKARTA_EE_API_SESSION`: `HttpOnly`, `Secure`, `SameSite=Lax`,
 `Path=/` and no `Domain`, so the browser takes it only from this host over HTTPS. The local settings, served over plain
 HTTP, set `session_cookie_secure=false` and, since the prefix requires `Secure`, `session_cookie_name` to
-`JAKARTA_EE_API_SESSION`.
+`JAKARTA_EE_API_SESSION`. Beside it, the callback sets `XSRF-TOKEN`, the CSRF token a script sends back with every
+change: [Cross-site requests](mechanisms/cross-site-requests.md).
 
 ## Every request is authorized by a token
 
@@ -62,12 +63,13 @@ refresh](mechanisms/token-refresh.md).
 
 ## Signing out
 
-`POST /api/auth/logout` revokes the refresh token at Keycloak, which ends the Keycloak session, and invalidates the HTTP
-session.
+`POST /api/auth/logout`, sent with the CSRF token like any change, revokes the refresh token at Keycloak, which ends the
+Keycloak session, invalidates the HTTP session and removes the `XSRF-TOKEN` cookie.
 
 ## Cross-site requests
 
-An unsafe request from another site gets no token: [Cross-site requests](mechanisms/cross-site-requests.md).
+An unsafe request authorized by the session must carry its CSRF token, and one from another site gets no token at
+all: [Cross-site requests](mechanisms/cross-site-requests.md).
 
 ## The sign-in pages
 
@@ -112,8 +114,9 @@ In the `auth` module, `modules/auth`, by package under `com.vertyll.jakartaeeapi
 | `application/port/outbound/TokenEndpoint`                 | the port for Keycloak's token endpoint                                      |
 | `application/port/outbound/TokenVerifier`                 | the port for verifying an access token                                      |
 | `infrastructure/web/AuthResource`                         | authorize, callback, session, logout                                        |
-| `infrastructure/web/BrowserSessions`                      | what the HTTP session holds: the sign-in in progress and the tokens         |
-| `infrastructure/web/AuthenticationFilter`                 | turning a bearer token or a session into a caller                           |
+| `infrastructure/web/BrowserSessions`                      | what the HTTP session holds: the sign-in in progress, tokens and CSRF token |
+| `infrastructure/web/CsrfTokens`                           | the CSRF token: its value, its comparison and its cookie                    |
+| `infrastructure/web/AuthenticationFilter`                 | turning a bearer token or a session into a caller, checking the CSRF token  |
 | `infrastructure/web/RoleAuthorizationFilter`              | `@PermitAll`, `@DenyAll`, `@RolesAllowed`                                   |
 | `infrastructure/web/AuthExceptionMapper`                  | a refused sign-in or token as `401`, an unreachable Keycloak as `503`       |
 | `infrastructure/keycloak/KeycloakTokenEndpoint`           | code exchange, refresh, revocation                                          |

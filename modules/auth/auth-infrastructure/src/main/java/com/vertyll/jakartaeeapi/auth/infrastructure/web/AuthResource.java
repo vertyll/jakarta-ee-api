@@ -36,7 +36,11 @@ import com.vertyll.jakartaeeapi.auth.infrastructure.keycloak.AuthSettings;
 
 import lombok.extern.slf4j.Slf4j;
 
-/** The browser's way in and out: the sign-in through Keycloak and its callback, the session, and signing out. */
+/**
+ * The browser's way in and out: the sign-in through Keycloak and its callback, the session, and signing out. The
+ * sign-in and the session hand the browser's scripts the session's CSRF token in the {@value CsrfTokens#COOKIE} cookie,
+ * and signing out removes it.
+ */
 @Slf4j
 @PermitAll
 @Path("/auth")
@@ -104,19 +108,20 @@ public class AuthResource {
         Optional<SignInTransaction> transaction = BrowserSessions.takeTransaction(request);
         if (error != null) {
             log.debug("Keycloak returned an authorization error: {}", error);
-            return redirectToApp(SIGN_IN_FAILED);
+            return redirectToApp(SIGN_IN_FAILED).build();
         }
         if (code == null || state == null || transaction.isEmpty()
                 || !Pkce.sameState(transaction.get().state(), state)) {
             log.warn("Rejecting a sign-in callback whose state was not issued to this browser");
-            return redirectToApp(STATE_MISMATCH);
+            return redirectToApp(STATE_MISMATCH).build();
         }
         try {
-            BrowserSessions.establish(request, sessions.signIn(code, transaction.get().codeVerifier()));
-            return redirectToApp(null);
+            String csrfToken =
+                    BrowserSessions.establish(request, sessions.signIn(code, transaction.get().codeVerifier()));
+            return redirectToApp(null).header(HttpHeaders.SET_COOKIE, csrfCookie(request, csrfToken)).build();
         } catch (AuthException e) {
             log.warn("Sign-in could not be completed: {}", e.getMessageKey());
-            return redirectToApp(SIGN_IN_FAILED);
+            return redirectToApp(SIGN_IN_FAILED).build();
         }
     }
 
@@ -125,7 +130,14 @@ public class AuthResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Response session(@Context HttpServletRequest request) {
         return BrowserSessions.current(request)
-            .map(session -> Response.ok(SessionResponse.from(session)).build())
+            .map(
+                session -> Response.ok(SessionResponse.from(session))
+                    .header(
+                        HttpHeaders.SET_COOKIE,
+                        csrfCookie(request, BrowserSessions.csrfToken(request).orElseThrow())
+                    )
+                    .build()
+            )
             .orElseGet(() -> Response.noContent().build());
     }
 
@@ -138,7 +150,9 @@ public class AuthResource {
         }
         BrowserSessions.current(request).ifPresent(sessions::signOut);
         BrowserSessions.end(request);
-        return Response.noContent().build();
+        return Response.noContent()
+            .header(HttpHeaders.SET_COOKIE, CsrfTokens.expired(cookiePath(request), sessionCookieSecure(request)))
+            .build();
     }
 
     static boolean isAccountAction(String action) {
@@ -194,13 +208,27 @@ public class AuthResource {
     private record WeightedLanguage(String language, double quality) {
     }
 
-    private Response redirectToApp(@Nullable String errorCode) {
+    private Response.ResponseBuilder redirectToApp(@Nullable String errorCode) {
         UriBuilder uri = UriBuilder.fromUri(settings.postLoginUrl());
         if (errorCode != null) {
             uri.queryParam(ERROR_PARAM, errorCode);
         }
         URI location = uri.build();
-        return Response.seeOther(location).build();
+        return Response.seeOther(location);
+    }
+
+    private static String csrfCookie(HttpServletRequest request, String csrfToken) {
+        return CsrfTokens.cookie(csrfToken, cookiePath(request), sessionCookieSecure(request));
+    }
+
+    /** The application's path, as the cookie a script reads must reach every page of the application. */
+    private static String cookiePath(HttpServletRequest request) {
+        String contextPath = request.getContextPath();
+        return contextPath.isEmpty() ? "/" : contextPath;
+    }
+
+    private static boolean sessionCookieSecure(HttpServletRequest request) {
+        return request.getServletContext().getSessionCookieConfig().isSecure();
     }
 
     public record SessionResponse(String userId, String email, List<String> roles) {

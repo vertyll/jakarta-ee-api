@@ -48,6 +48,34 @@ class BrowserSessionsTest {
     }
 
     @Test
+    void eachSignInHoldsAFreshCsrfTokenOfItsOwn() {
+        String first = BrowserSessions.establish(browser.request(), SESSION);
+        assertThat(BrowserSessions.csrfToken(browser.request())).contains(first);
+
+        String second = BrowserSessions.establish(browser.request(), SESSION);
+
+        assertThat(second).isNotEqualTo(first);
+        assertThat(BrowserSessions.csrfToken(browser.request())).contains(second);
+    }
+
+    @Test
+    void aBrowserNotSignedInHasNoCsrfToken() {
+        BrowserSessions.begin(browser.request());
+
+        assertThat(BrowserSessions.csrfToken(browser.request())).isEmpty();
+    }
+
+    @Test
+    void aSessionSignedInBeforeItHeldATokenIsGivenOneThatStays() {
+        browser.request().getSession(true).setAttribute(BrowserSessions.class.getName() + ".session", SESSION);
+
+        String given = BrowserSessions.csrfToken(browser.request()).orElseThrow();
+
+        assertThat(given).matches("[A-Za-z0-9_-]{43}");
+        assertThat(BrowserSessions.csrfToken(browser.request())).contains(given);
+    }
+
+    @Test
     void aRefreshedSessionReplacesTheOldOneAndEndingItForgetsBoth() {
         BrowserSessions.establish(browser.request(), SESSION);
         AuthSession refreshed = new AuthSession(SESSION.identity(), "access-2", "refresh-2", Instant.EPOCH);
