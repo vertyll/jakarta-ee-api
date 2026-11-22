@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.redisson.Redisson;
 import org.redisson.api.RBucket;
 import org.redisson.api.RedissonClient;
+import org.redisson.api.options.KeysScanOptions;
 import org.redisson.client.RedisException;
 import org.redisson.client.codec.Codec;
 import org.redisson.client.codec.StringCodec;
@@ -111,8 +112,8 @@ class SharedRefreshesTest {
     void keysCarryTheApplicationPrefixAndNeverTheToken() {
         new SharedRefreshes(redis, "test-d").refresh("secret-refresh", () -> new TokenPair("access", "refresh"));
 
-        assertThat(redis.getKeys().getKeysByPattern("test-d:refresh-result:*")).hasSize(1);
-        assertThat(redis.getKeys().getKeysByPattern("*secret-refresh*")).isEmpty();
+        assertThat(redis.getKeys().getKeys(KeysScanOptions.defaults().pattern("test-d:refresh-result:*"))).hasSize(1);
+        assertThat(redis.getKeys().getKeys(KeysScanOptions.defaults().pattern("*secret-refresh*"))).isEmpty();
     }
 
     @Test
