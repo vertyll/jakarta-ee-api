@@ -59,8 +59,10 @@ class ConstraintViolationExceptionMapperTest {
         violations.add(violation("email", "{errors.email}"));
         violations.add(violation("email", "{errors.tooLong}"));
 
-        assertThat(problemOf(violations).errors().get("email"))
-            .containsExactlyInAnyOrder("errors.email", "errors.tooLong");
+        assertThat(problemOf(violations).errors()).hasEntrySatisfying(
+            "email",
+            messages -> assertThat(messages).containsExactlyInAnyOrder("errors.email", "errors.tooLong")
+        );
     }
 
     private ProblemDetail problemOf(Set<ConstraintViolation<?>> violations) {
