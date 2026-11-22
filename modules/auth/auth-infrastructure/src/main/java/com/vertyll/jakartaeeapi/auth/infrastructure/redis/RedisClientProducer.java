@@ -11,7 +11,6 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.redisson.Redisson;
 import org.redisson.api.RedissonClient;
 import org.redisson.config.Config;
-import org.redisson.config.SingleServerConfig;
 
 /**
  * The Redis client, at {@code redis.address} ({@code REDIS_ADDRESS}), with {@code redis.password}
@@ -36,8 +35,8 @@ public class RedisClientProducer {
     @Singleton
     public RedissonClient redisClient() {
         Config config = new Config().setLazyInitialization(true);
-        SingleServerConfig server = config.useSingleServer().setAddress(address);
-        password.filter(value -> !value.isBlank()).ifPresent(server::setPassword);
+        config.useSingleServer().setAddress(address);
+        password.filter(value -> !value.isBlank()).ifPresent(config::setPassword);
         return Redisson.create(config);
     }
 
