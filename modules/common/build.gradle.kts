@@ -6,7 +6,8 @@ dependencies {
     implementation(libs.slf4j.api)
 
     compileOnly(libs.jakartaee.web.api)
-    compileOnly(libs.lombok)
+    // Modules extending the shared exceptions need @lombok.Generated for SpotBugs.
+    compileOnlyApi(libs.lombok)
 
     annotationProcessor(libs.lombok)
 
