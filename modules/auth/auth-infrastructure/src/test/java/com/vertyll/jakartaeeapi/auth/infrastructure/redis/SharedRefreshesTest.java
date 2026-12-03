@@ -11,6 +11,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Supplier;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -89,9 +90,8 @@ class SharedRefreshesTest {
     void aStaleRequestReceivesTheTokensAlreadyIssued() {
         new SharedRefreshes(redis, "test-b").refresh("refresh-1", () -> new TokenPair("access-2", "refresh-2"));
 
-        TokenPair stale = new SharedRefreshes(redis, "test-b").refresh("refresh-1", () -> {
-            throw new IllegalStateException("Keycloak must not be asked twice");
-        });
+        TokenPair stale =
+                new SharedRefreshes(redis, "test-b").refresh("refresh-1", refusing("Keycloak must not be asked twice"));
 
         assertThat(stale.accessToken()).isEqualTo("access-2");
     }
@@ -99,9 +99,8 @@ class SharedRefreshesTest {
     @Test
     void aRefusedRefreshIsNotShared() {
         SharedRefreshes replica = new SharedRefreshes(redis, "test-c");
-        assertThatThrownBy(() -> replica.refresh("refresh-1", () -> {
-            throw new IllegalStateException("refused");
-        })).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> replica.refresh("refresh-1", refusing("refused")))
+            .isInstanceOf(IllegalStateException.class);
 
         TokenPair retried = replica.refresh("refresh-1", () -> new TokenPair("access-2", "refresh-2"));
 
@@ -160,9 +159,8 @@ class SharedRefreshesTest {
 
         SharedRefreshes refreshes = new SharedRefreshes(store, "test-g");
 
-        assertThatThrownBy(() -> refreshes.refresh("refresh-1", () -> {
-            throw new IllegalArgumentException("refused");
-        })).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> refreshes.refresh("refresh-1", refusing("refused")))
+            .isInstanceOf(IllegalStateException.class);
     }
 
     @Test
@@ -173,6 +171,12 @@ class SharedRefreshesTest {
                 new SharedRefreshes(redis, "test-h").refresh("refresh-1", () -> new TokenPair("access", "refresh"));
 
         assertThat(pair).isEqualTo(new TokenPair("access", "refresh"));
+    }
+
+    private static Supplier<TokenPair> refusing(String reason) {
+        return () -> {
+            throw new IllegalStateException(reason);
+        };
     }
 
     private static String sha256(String value) {
