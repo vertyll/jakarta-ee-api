@@ -30,11 +30,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /** The accounts' repository against a real MongoDB, the version the local setup runs. */
 @Testcontainers
 class MongoUserRepositoryTest {
+    // Kept equal to docker-compose.local.yml.
+    private static final DockerImageName MONGO_IMAGE = DockerImageName.parse("mongo:9.0.8");
     private static final int MONGO_PORT = 27_017;
 
     @Container
     private static final GenericContainer<?> MONGO =
-            new GenericContainer<>(DockerImageName.parse("mongo:9")).withStartupTimeout(Duration.ofMinutes(2))
+            new GenericContainer<>(MONGO_IMAGE).withStartupTimeout(Duration.ofMinutes(2))
                 .withStartupAttempts(3)
                 .withExposedPorts(MONGO_PORT);
 

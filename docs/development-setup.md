@@ -58,7 +58,8 @@ cookie then authorizes every call from that browser.
 ```
 
 `SharedRefreshesTest` starts Redis with Testcontainers, so Docker or Podman must be running for the tests. CI runs the
-same two commands, then the Sonar analysis and the image build.
+same two commands, then the Sonar analysis and the image build. `SharedRefreshesTest` and `MongoUserRepositoryTest`
+name their images at the tags `docker-compose.local.yml` pins; a version change updates both.
 
 ## Production
 
