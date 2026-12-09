@@ -41,7 +41,7 @@ import static org.mockito.Mockito.when;
 @Testcontainers
 class SharedRefreshesTest {
     // Kept equal to docker-compose.local.yml.
-    private static final String REDIS_IMAGE = "redis:8.12.1-alpine";
+    private static final String REDIS_IMAGE = "redis:8.12.2-alpine";
 
     @Container
     private static final GenericContainer<?> REDIS =
