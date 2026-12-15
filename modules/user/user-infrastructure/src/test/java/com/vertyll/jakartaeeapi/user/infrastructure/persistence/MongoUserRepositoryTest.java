@@ -31,7 +31,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Testcontainers
 class MongoUserRepositoryTest {
     // Kept equal to docker-compose.local.yml.
-    private static final DockerImageName MONGO_IMAGE = DockerImageName.parse("mongo:9.0.8");
+    private static final DockerImageName MONGO_IMAGE = DockerImageName.parse("mongo:9.0.9");
     private static final int MONGO_PORT = 27_017;
 
     @Container

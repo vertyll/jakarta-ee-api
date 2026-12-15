@@ -37,11 +37,11 @@ assertj = "3.27.7"
 testcontainers = "2.0.5"
 rest-assured = "7.0.0"
 archunit = "1.5.1"
-resteasy = "7.0.6.Final"
+resteasy = "7.0.7.Final"
 
 eclipse-jdt = "4.42"
 jspecify = "1.0.1"
-errorprone = "2.53.0"
+errorprone = "2.54.0"
 nullaway = "0.14.4"
 
 [libraries]
