@@ -188,7 +188,7 @@ class KeycloakTokenEndpointTest {
             "jakarta-ee-api",
             "secret",
             TestTokens.AUDIENCE,
-            "http://app.test/api/auth/callback",
+            "http://app.test/auth/callback",
             "http://app.test/"
         );
         return new KeycloakTokenEndpoint(settings, SharedRefreshes.inProcessOnly());

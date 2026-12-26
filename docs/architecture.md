@@ -42,9 +42,18 @@ imports an adapter or a framework.
 
 ## Routes
 
-Every path sits under `/api` (`HelloApplication`). The resources are `AuthResource` (`/auth`, in `auth`),
-`UserResource` (`/users`, in `user`) and `HealthResource` (`/health`, in `app`); the legal pages are static files in
-`modules/app/src/main/webapp/legal`. There is no OpenAPI description; the resources are the reference.
+The resources are `AuthResource` (`/auth`, in `auth`), `UserResource` (`/users`, in `user`) and `HealthResource`
+(`/health`, in `app`). `LegalResource` in `app` serves the legal pages from
+`modules/app/src/main/webapp/WEB-INF/legal`, as the API takes every path from the root (`HelloApplication`) and leaves
+none to the container's static files. There is no OpenAPI description; the resources are the reference.
+
+The endpoints keep to one shape:
+
+- The paths stand at the root, without a version or an `/api` prefix; the address the API is served at belongs to the
+  deployment.
+- Fields and parameters are in `snake_case`, which JSON-B makes of the names in the code (`SnakeCaseJson` in `common`),
+  and so are the names of rejected fields.
+- An identifier is a string in JSON.
 
 ## Access is declared on the resource
 

@@ -240,7 +240,7 @@
       "rootUrl": "",
       "baseUrl": "http://localhost:8080/",
       "redirectUris": [
-        "http://localhost:8080/api/auth/callback"
+        "http://localhost:8080/auth/callback"
       ],
       "webOrigins": [],
       "attributes": {

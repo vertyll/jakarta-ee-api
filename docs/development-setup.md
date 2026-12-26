@@ -46,7 +46,7 @@ to configure. They are outside `src/main/liberty/config`, which every server is 
 The Redisson jars the session cache needs are copied into the server by the `copySessionStore` task, which every
 Liberty task runs first.
 
-The API listens on `http://localhost:8080/api`. Open `/api/auth/authorize` in a browser to sign in; the session
+The API listens on `http://localhost:8080`. Open `/auth/authorize` in a browser to sign in; the session
 cookie then authorizes every call from that browser.
 
 ## Checks

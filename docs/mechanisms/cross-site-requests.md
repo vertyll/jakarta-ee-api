@@ -24,7 +24,7 @@ Content-Type: application/problem+json
 | Step            | What happens                                                                                                  |
 |-----------------|---------------------------------------------------------------------------------------------------------------|
 | Sign-in         | `BrowserSessions.establish` starts a new HTTP session holding the tokens and 32 fresh random bytes, base64url |
-| Handing it over | the callback's redirect and `GET /api/auth/session` set the `XSRF-TOKEN` cookie to that value                 |
+| Handing it over | the callback's redirect and `GET /auth/session` set the `XSRF-TOKEN` cookie to that value                     |
 | Sending it back | the front end reads the cookie and copies it into `X-XSRF-TOKEN` on every unsafe request                      |
 | Checking it     | `AuthenticationFilter` compares the header with the value in the HTTP session in constant time (`CsrfTokens`) |
 | Signing out     | the HTTP session ends with its token, and the response sets `XSRF-TOKEN` with `Max-Age=0`                     |
@@ -38,7 +38,7 @@ Another site can make the browser send both cookies, but cannot read either, so 
 that counts is the one in the server-side session, not the cookie: a cookie planted by a sibling subdomain holds a
 value the session never issued and is refused. Each sign-in issues a new token on a new HTTP session, so a token
 learned before it is worthless after it. A session signed in before tokens were issued is given one by
-`GET /api/auth/session`.
+`GET /auth/session`.
 
 A request with `Authorization: Bearer` needs no token, as no browser adds that header to a forged request. Any other
 scheme, such as `Basic`, spares nothing: the request is still authorized by the session cookie, and still needs the

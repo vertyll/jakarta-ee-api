@@ -42,7 +42,7 @@ class CsrfTokenFlowTest {
         "app",
         "secret",
         "app",
-        "http://app.test/api/auth/callback",
+        "http://app.test/auth/callback",
         "http://app.test/"
     );
     private static final Identity IDENTITY = new Identity("subject", "ada@example.test", "ada", List.of("USER"));

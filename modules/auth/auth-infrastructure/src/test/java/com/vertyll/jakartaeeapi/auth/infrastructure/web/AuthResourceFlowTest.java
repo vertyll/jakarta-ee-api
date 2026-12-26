@@ -29,7 +29,7 @@ class AuthResourceFlowTest {
         "app",
         "secret",
         "app",
-        "http://app.test/api/auth/callback",
+        "http://app.test/auth/callback",
         "http://app.test/"
     );
     private static final AuthSession SESSION = new AuthSession(

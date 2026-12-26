@@ -14,11 +14,11 @@ sequenceDiagram
     participant K as Keycloak
     participant R as Redis
 
-    B->>A: GET /api/auth/authorize
+    B->>A: GET /auth/authorize
     A-->>B: 302 to Keycloak, with state and the PKCE challenge
     B->>K: sign in on Keycloak's page
-    K-->>B: 302 to /api/auth/callback?code&state
-    B->>A: GET /api/auth/callback?code&state
+    K-->>B: 302 to /auth/callback?code&state
+    B->>A: GET /auth/callback?code&state
     A->>K: code + client secret + PKCE verifier
     K-->>A: access, refresh and ID token
     A->>R: store the tokens in the HTTP session
@@ -28,13 +28,13 @@ sequenceDiagram
     Note over A: the request is authorized by the session's access token
 ```
 
-1. The browser opens `GET /api/auth/authorize`. `BrowserSessions` stores a fresh `state` and PKCE verifier in the HTTP
+1. The browser opens `GET /auth/authorize`. `BrowserSessions` stores a fresh `state` and PKCE verifier in the HTTP
    session, and the browser is redirected to Keycloak with the challenge. Optional parameters pass through:
    `register=true` opens the sign-up page, and `kc_action` starts one of `CONFIGURE_TOTP`, `UPDATE_PASSWORD` or
    `delete_credential:<id>`, with a credential's UUID, which Keycloak asks to confirm; any other value is dropped. The
    languages of `Accept-Language` go to Keycloak as `ui_locales`, by their weight, at most ten, leaving out any weighted
    `q=0` and anything that is not a language subtag, and Keycloak shows the first one the realm supports.
-2. Keycloak returns to `GET /api/auth/callback`. The application checks that the `state` is the one it issued to this
+2. Keycloak returns to `GET /auth/callback`. The application checks that the `state` is the one it issued to this
    browser and `KeycloakTokenEndpoint` exchanges the code with the confidential client and its secret.
 3. `AuthenticationService` verifies the access token and has the `user` module mirror the account into MongoDB, and
    the tokens go into the HTTP session; the browser lands on `AUTH_POST_LOGIN_URL`. When the account cannot be written,
@@ -63,7 +63,7 @@ refresh](mechanisms/token-refresh.md).
 
 ## Signing out
 
-`POST /api/auth/logout`, sent with the CSRF token like any change, revokes the refresh token at Keycloak, which ends the
+`POST /auth/logout`, sent with the CSRF token like any change, revokes the refresh token at Keycloak, which ends the
 Keycloak session, invalidates the HTTP session and removes the `XSRF-TOKEN` cookie.
 
 ## Cross-site requests

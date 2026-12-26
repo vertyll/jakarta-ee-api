@@ -16,7 +16,9 @@ dependencies {
     compileOnly(libs.jakartaee.web.api)
 
     testImplementation(libs.bundles.testing)
+    testImplementation(libs.jakartaee.web.api)
     testImplementation(libs.archunit.junit5)
+    testRuntimeOnly(libs.resteasy.core)
 
     sessionStore(libs.redisson)
     sessionStore(project(":modules:session-store"))

@@ -47,6 +47,13 @@ class ConstraintViolationExceptionMapperTest {
     }
 
     @Test
+    void aFieldIsNamedAsTheClientSentIt() {
+        ProblemDetail problem = problemOf(Set.of(violation("register.command.firstName", "{errors.name}")));
+
+        assertThat(problem.errors()).containsOnlyKeys("first_name");
+    }
+
+    @Test
     void aMessageThatIsNoTemplateStaysAsWritten() {
         ProblemDetail problem = problemOf(Set.of(violation("email", "must be an address")));
 

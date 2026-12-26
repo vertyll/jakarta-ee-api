@@ -3,7 +3,9 @@ package com.vertyll.jakartaeeapi.common.exception.handler;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
@@ -21,6 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 @Provider
 public class ConstraintViolationExceptionMapper implements ExceptionMapper<ConstraintViolationException> {
 
+    private static final Pattern WORD_START = Pattern.compile("(?<=[a-z0-9])(?=[A-Z])");
     private static final String VALIDATION_FAILED = "errors.validation.failed";
 
     @Context
@@ -50,6 +53,7 @@ public class ConstraintViolationExceptionMapper implements ExceptionMapper<Const
     private static String fieldName(ConstraintViolation<?> violation) {
         String propertyPath = violation.getPropertyPath().toString();
         int lastDot = propertyPath.lastIndexOf('.');
-        return lastDot == -1 ? propertyPath : propertyPath.substring(lastDot + 1);
+        String field = propertyPath.substring(lastDot + 1);
+        return WORD_START.matcher(field).replaceAll("_").toLowerCase(Locale.ROOT);
     }
 }
