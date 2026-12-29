@@ -16,7 +16,9 @@
     <variable name="session.cookie.secure" defaultValue="true"/>
     <variable name="session.cookie.name" defaultValue="__Host-JAKARTA_EE_API_SESSION"/>
 
-    <httpEndpoint id="defaultHttpEndpoint" host="*" httpPort="${http.port}" httpsPort="-1"/>
+    <httpEndpoint id="defaultHttpEndpoint" host="*" httpPort="${http.port}" httpsPort="-1">
+        <compression types="+application/json,+application/problem+json"/>
+    </httpEndpoint>
 
     <httpSession cookieName="${session.cookie.name}" cookiePath="/" cookieHttpOnly="true"
                  cookieSecure="${session.cookie.secure}" cookieSameSite="Lax" invalidationTimeout="10h"/>

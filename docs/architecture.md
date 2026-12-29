@@ -53,6 +53,7 @@ The endpoints keep to one shape:
   deployment.
 - Fields and parameters are in `snake_case`, which JSON-B makes of the names in the code (`SnakeCaseJson` in `common`),
   and so are the names of rejected fields.
+- An answer of 2 KB or more is compressed, which the `compression` of the endpoint in `server.xml` does.
 - An identifier is a string in JSON.
 
 ## Access is declared on the resource
