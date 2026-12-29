@@ -47,4 +47,10 @@
     <Match>
         <Bug pattern="JAXRS_ENDPOINT"/>
     </Match>
+
+    <!-- FindSecBugs: the flow id is a header the caller sets; the filter checks its form before it is used -->
+    <Match>
+        <Class name="~.*\.FlowIdFilter(Test)?"/>
+        <Bug pattern="SERVLET_HEADER"/>
+    </Match>
 </FindBugsFilter>

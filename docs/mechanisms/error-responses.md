@@ -23,3 +23,10 @@ sentence a person reads:
 | anything unexpected             | `errors.unexpected`, without internals                                   |
 
 The server keeps no translation catalog: the client maps `code` and `args` to text in its own language.
+
+## The id of a request
+
+Every response, a refusal included, returns the id its request was followed by in `X-Flow-ID`, and every line logged for
+the request has it, so whoever reports a fault can say which request it was. The id is the one the caller sent, if it is
+1 to 128 letters, digits and `/`, `+`, `_`, `-` or `=`, and a new UUID otherwise. `FlowIdFilter`, a servlet
+filter, takes it before every JAX-RS one, and the pattern in `logback.xml` prints it.
