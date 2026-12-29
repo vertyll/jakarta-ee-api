@@ -45,7 +45,15 @@ imports an adapter or a framework.
 The resources are `AuthResource` (`/auth`, in `auth`), `UserResource` (`/users`, in `user`) and `HealthResource`
 (`/health`, in `app`). `LegalResource` in `app` serves the legal pages from
 `modules/app/src/main/webapp/WEB-INF/legal`, as the API takes every path from the root (`HelloApplication`) and leaves
-none to the container's static files. There is no OpenAPI description; the resources are the reference.
+none to the container's static files.
+
+The API is described by OpenAPI from the MicroProfile annotations on the resources. Nothing of it runs in the server:
+`ApiDescriptionTest` writes the description to `modules/app/build/openapi/openapi.json`, and CI lints it with Spectral
+by the rules in `config/spectral/ruleset.yaml`, most of which follow the Zalando guidelines. By hand, after the tests:
+
+```bash
+npx --yes @stoplight/spectral-cli@6.17.1 lint modules/app/build/openapi/openapi.json --ruleset config/spectral/ruleset.yaml --fail-severity warn
+```
 
 The endpoints keep to one shape:
 

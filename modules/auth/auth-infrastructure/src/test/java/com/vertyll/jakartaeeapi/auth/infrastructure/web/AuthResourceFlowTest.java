@@ -107,8 +107,12 @@ class AuthResourceFlowTest {
         BrowserSessions.establish(browser.request(), SESSION);
         try (Response response = resource.session(browser.request())) {
             assertThat(response.getStatus()).isEqualTo(200);
-            assertThat(response.getEntity())
-                .isEqualTo(new AuthResource.SessionResponse("subject", "ada@example.test", List.of("USER")));
+            assertThat(response.getEntity()).isEqualTo(
+                new AuthResource.SessionResponse(
+                    new AuthResource.SessionResponse.User("subject", "ada@example.test"),
+                    List.of("USER")
+                )
+            );
         }
     }
 

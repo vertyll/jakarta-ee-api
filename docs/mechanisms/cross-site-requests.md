@@ -45,7 +45,7 @@ scheme, such as `Basic`, spares nothing: the request is still authorized by the 
 token. `GET`, `HEAD` and `OPTIONS` change nothing and need none.
 
 A front end on the API's own origin sends the header as Angular's `HttpClient` and Axios do by default, as they read
-`XSRF-TOKEN` and write `X-XSRF-TOKEN`; the repository has no browser client of its own, and no OpenAPI page.
+`XSRF-TOKEN` and write `X-XSRF-TOKEN`; the repository has no browser client of its own, and serves no OpenAPI page.
 
 ## `Sec-Fetch-Site`
 

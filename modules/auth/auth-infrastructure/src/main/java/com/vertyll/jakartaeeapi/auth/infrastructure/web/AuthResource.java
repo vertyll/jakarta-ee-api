@@ -24,6 +24,12 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriBuilder;
 
+import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirements;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import org.jspecify.annotations.Nullable;
 
 import com.vertyll.jakartaeeapi.auth.application.port.inbound.SessionUseCase;
@@ -44,6 +50,8 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @PermitAll
 @Path("/auth")
+@Tag(name = "Session", description = "Signing in and out, and the session of the browser")
+@APIResponse(responseCode = "default", ref = "Refusal")
 public class AuthResource {
     private static final String SCOPE = "openid profile email";
     private static final String ERROR_PARAM = "error";
@@ -71,6 +79,9 @@ public class AuthResource {
 
     @GET
     @Path("/authorize")
+    @Operation(summary = "Send the browser to sign in at Keycloak")
+    @SecurityRequirements
+    @APIResponse(responseCode = "303", description = "The page of Keycloak to go to.")
     public Response authorize(
         @QueryParam("kc_action") @Nullable String kcAction,
         @QueryParam("register") @DefaultValue("false") boolean register,
@@ -99,6 +110,9 @@ public class AuthResource {
 
     @GET
     @Path("/callback")
+    @Operation(summary = "Finish the sign-in that Keycloak returns from")
+    @SecurityRequirements
+    @APIResponse(responseCode = "303", description = "The page of the application to go to.")
     public Response callback(
         @QueryParam("code") @Nullable String code,
         @QueryParam("state") @Nullable String state,
@@ -128,6 +142,14 @@ public class AuthResource {
     @GET
     @Path("/session")
     @Produces(MediaType.APPLICATION_JSON)
+    @Operation(summary = "Get the signed-in person")
+    @SecurityRequirements
+    @APIResponse(
+        responseCode = "200",
+        description = "The signed-in person.",
+        content = @Content(schema = @Schema(implementation = SessionResponse.class))
+    )
+    @APIResponse(responseCode = "204", description = "Nobody is signed in.")
     public Response session(@Context HttpServletRequest request) {
         return BrowserSessions.current(request)
             .map(
@@ -143,6 +165,9 @@ public class AuthResource {
 
     @POST
     @Path("/logout")
+    @Operation(summary = "Sign out")
+    @SecurityRequirements
+    @APIResponse(responseCode = "204", description = "The session is over.")
     public Response logout(@Context HttpServletRequest request, @Context HttpHeaders headers) {
         if (!FetchMetadata
             .sentFromThisOrigin(request.getMethod(), headers.getHeaderString(FetchMetadata.FETCH_SITE_HEADER))) {
@@ -231,10 +256,13 @@ public class AuthResource {
         return request.getServletContext().getSessionCookieConfig().isSecure();
     }
 
-    public record SessionResponse(String userId, String email, List<String> roles) {
+    public record SessionResponse(User user, List<String> roles) {
         static SessionResponse from(AuthSession session) {
             Identity identity = session.identity();
-            return new SessionResponse(identity.keycloakId(), identity.email(), identity.roles());
+            return new SessionResponse(new User(identity.keycloakId(), identity.email()), identity.roles());
+        }
+
+        public record User(String id, String email) {
         }
     }
 }

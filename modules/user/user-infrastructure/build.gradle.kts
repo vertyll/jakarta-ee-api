@@ -11,9 +11,11 @@ dependencies {
     implementation(libs.mongodb.driver.sync)
     compileOnly(libs.jakartaee.web.api)
     compileOnly(libs.microprofile.config.api)
+    compileOnly(libs.microprofile.openapi.api)
 
     testImplementation(libs.bundles.testing)
     testImplementation(libs.jakartaee.web.api)
+    testCompileOnly(libs.microprofile.openapi.api)
     testImplementation(libs.testcontainers)
     testImplementation(libs.testcontainers.junit.jupiter)
 }

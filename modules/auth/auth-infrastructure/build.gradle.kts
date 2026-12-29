@@ -12,12 +12,14 @@ dependencies {
     compileOnly(libs.redisson)
     compileOnly(libs.jakartaee.web.api)
     compileOnly(libs.microprofile.config.api)
+    compileOnly(libs.microprofile.openapi.api)
 
     compileOnly(libs.lombok)
     annotationProcessor(libs.lombok)
 
     testImplementation(libs.bundles.testing)
     testImplementation(libs.jakartaee.web.api)
+    testCompileOnly(libs.microprofile.openapi.api)
     testImplementation(libs.testcontainers)
     testImplementation(libs.testcontainers.junit.jupiter)
     testImplementation(libs.redisson)

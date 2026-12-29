@@ -14,11 +14,17 @@ dependencies {
     runtimeOnly(libs.logback.classic)
 
     compileOnly(libs.jakartaee.web.api)
+    compileOnly(libs.microprofile.openapi.api)
 
     testImplementation(libs.bundles.testing)
     testImplementation(libs.jakartaee.web.api)
     testImplementation(libs.archunit.junit5)
+    // SmallRye describes the API from the code, in a test, so nothing of it runs in the server.
+    testImplementation(libs.smallrye.open.api.core)
+
     testRuntimeOnly(libs.resteasy.core)
+    testRuntimeOnly(libs.smallrye.open.api.jaxrs)
+    testRuntimeOnly(libs.smallrye.config)
 
     sessionStore(libs.redisson)
     sessionStore(project(":modules:session-store"))
@@ -40,6 +46,11 @@ val copySessionStore =
 
 listOf("libertyCreate", "deploy", "libertyRun", "libertyStart", "libertyDev", "libertyPackage").forEach { name ->
     tasks.matching { it.name == name }.configureEach { dependsOn(copySessionStore) }
+}
+
+// The description of the API that a test writes, which CI lints.
+tasks.test {
+    outputs.dir(layout.buildDirectory.dir("openapi"))
 }
 
 tasks.war {

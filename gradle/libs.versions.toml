@@ -17,6 +17,9 @@ openliberty = "26.0.0.11"
 
 jakartaee = "11.0.0"
 microprofile-config = "3.1.3"
+microprofile-openapi = "4.1.1"
+smallrye-open-api = "4.4.1"
+smallrye-config = "4.3.1"
 
 slf4j = "2.0.20"
 logback = "1.6.10"
@@ -52,6 +55,10 @@ openliberty-runtime = { module = "io.openliberty:openliberty-runtime", version.r
 
 jakartaee-web-api = { module = "jakarta.platform:jakarta.jakartaee-web-api", version.ref = "jakartaee" }
 microprofile-config-api = { module = "org.eclipse.microprofile.config:microprofile-config-api", version.ref = "microprofile-config" }
+microprofile-openapi-api = { module = "org.eclipse.microprofile.openapi:microprofile-openapi-api", version.ref = "microprofile-openapi" }
+smallrye-open-api-core = { module = "io.smallrye:smallrye-open-api-core", version.ref = "smallrye-open-api" }
+smallrye-open-api-jaxrs = { module = "io.smallrye:smallrye-open-api-jaxrs", version.ref = "smallrye-open-api" }
+smallrye-config = { module = "io.smallrye.config:smallrye-config", version.ref = "smallrye-config" }
 
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
