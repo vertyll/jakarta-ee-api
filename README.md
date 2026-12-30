@@ -49,8 +49,8 @@ Jakarta EE template REST API.
 
 - Docker for development environment.
 - PMD for static code analysis.
-- MicroProfile OpenAPI and SmallRye for the description of the API, and Spectral for linting it.
 - SpotBugs for static code analysis.
+- MicroProfile OpenAPI and SmallRye for the description of the API, and Spectral for linting it.
 - JSpecify for null-safety annotations.
 - NullAway for null-safety checks.
 - Error Prone for static code analysis.
