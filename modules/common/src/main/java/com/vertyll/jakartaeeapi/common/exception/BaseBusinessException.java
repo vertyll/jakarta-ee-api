@@ -11,31 +11,31 @@ public abstract class BaseBusinessException extends RuntimeException {
 
     private static final Object[] NO_ARGS = {};
 
-    private final String messageKey;
+    private final ErrorCode errorCode;
 
     private final transient Object[] args;
 
-    protected BaseBusinessException(String messageKey) {
-        super(messageKey);
-        this.messageKey = messageKey;
+    protected BaseBusinessException(ErrorCode errorCode) {
+        super(errorCode.key());
+        this.errorCode = errorCode;
         this.args = NO_ARGS;
     }
 
-    protected BaseBusinessException(String messageKey, Object... args) {
-        super(messageKey);
-        this.messageKey = messageKey;
+    protected BaseBusinessException(ErrorCode errorCode, Object... args) {
+        super(errorCode.key());
+        this.errorCode = errorCode;
         this.args = args.clone();
     }
 
-    protected BaseBusinessException(String messageKey, Throwable cause) {
-        super(messageKey, cause);
-        this.messageKey = messageKey;
+    protected BaseBusinessException(ErrorCode errorCode, Throwable cause) {
+        super(errorCode.key(), cause);
+        this.errorCode = errorCode;
         this.args = NO_ARGS;
     }
 
-    protected BaseBusinessException(String messageKey, Throwable cause, Object... args) {
-        super(messageKey, cause);
-        this.messageKey = messageKey;
+    protected BaseBusinessException(ErrorCode errorCode, Throwable cause, Object... args) {
+        super(errorCode.key(), cause);
+        this.errorCode = errorCode;
         this.args = args.clone();
     }
 

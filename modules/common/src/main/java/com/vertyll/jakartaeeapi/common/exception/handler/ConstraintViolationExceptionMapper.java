@@ -15,6 +15,7 @@ import jakarta.ws.rs.core.UriInfo;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 
+import com.vertyll.jakartaeeapi.common.problem.CommonError;
 import com.vertyll.jakartaeeapi.common.problem.Problems;
 
 import lombok.extern.slf4j.Slf4j;
@@ -24,7 +25,6 @@ import lombok.extern.slf4j.Slf4j;
 public class ConstraintViolationExceptionMapper implements ExceptionMapper<ConstraintViolationException> {
 
     private static final Pattern WORD_START = Pattern.compile("(?<=[a-z0-9])(?=[A-Z])");
-    private static final String VALIDATION_FAILED = "errors.validation.failed";
 
     @Context
     private UriInfo uriInfo;
@@ -37,8 +37,9 @@ public class ConstraintViolationExceptionMapper implements ExceptionMapper<Const
         }
         String path = uriInfo.getPath();
         log.warn("Validation failed at path {} with {} invalid fields", path, errors.size());
-        return Problems
-            .response(Problems.of(Response.Status.BAD_REQUEST, VALIDATION_FAILED, List.of()).withErrors(errors));
+        return Problems.response(
+            Problems.of(Response.Status.BAD_REQUEST, CommonError.VALIDATION_FAILED, List.of()).withErrors(errors)
+        );
     }
 
     private static String messageKey(ConstraintViolation<?> violation) {

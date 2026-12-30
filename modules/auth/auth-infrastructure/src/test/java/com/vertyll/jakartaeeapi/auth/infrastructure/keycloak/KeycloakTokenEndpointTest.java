@@ -18,6 +18,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.vertyll.jakartaeeapi.auth.domain.AuthError;
 import com.vertyll.jakartaeeapi.auth.domain.AuthException;
 import com.vertyll.jakartaeeapi.auth.domain.TokenPair;
 import com.vertyll.jakartaeeapi.auth.infrastructure.redis.SharedRefreshes;
@@ -105,7 +106,7 @@ class KeycloakTokenEndpointTest {
 
         assertThatThrownBy(() -> client.refresh("refresh-1")).isInstanceOfSatisfying(
             AuthException.class,
-            e -> assertThat(e.getMessageKey()).isEqualTo(AuthException.SESSION_EXPIRED)
+            e -> assertThat(e.getErrorCode()).isEqualTo(AuthError.SESSION_EXPIRED)
         );
         assertThatThrownBy(() -> client.refresh("refresh-1")).isInstanceOf(AuthException.class);
         assertThat(tokenCalls).hasValue(2);
@@ -124,7 +125,7 @@ class KeycloakTokenEndpointTest {
         status.set(BAD_REQUEST);
         assertThatThrownBy(() -> client().exchange("code", "verifier")).isInstanceOfSatisfying(
             AuthException.class,
-            e -> assertThat(e.getMessageKey()).isEqualTo(AuthException.SIGN_IN_REJECTED)
+            e -> assertThat(e.getErrorCode()).isEqualTo(AuthError.SIGN_IN_REJECTED)
         );
 
         status.set(SERVER_ERROR);

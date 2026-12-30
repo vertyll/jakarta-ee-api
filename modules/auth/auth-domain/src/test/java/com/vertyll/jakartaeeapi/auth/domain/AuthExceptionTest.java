@@ -8,9 +8,9 @@ class AuthExceptionTest {
 
     @Test
     void aRefusalNamesWhatWasRefusedAndIsNotAnOutage() {
-        AuthException refused = AuthException.rejected(AuthException.SESSION_EXPIRED);
+        AuthException refused = AuthException.rejected(AuthError.SESSION_EXPIRED);
 
-        assertThat(refused.getMessageKey()).isEqualTo(AuthException.SESSION_EXPIRED);
+        assertThat(refused.getErrorCode()).isEqualTo(AuthError.SESSION_EXPIRED);
         assertThat(refused.isUnavailable()).isFalse();
     }
 
@@ -20,7 +20,7 @@ class AuthExceptionTest {
 
         AuthException outage = AuthException.unavailable(cause);
 
-        assertThat(outage.getMessageKey()).isEqualTo(AuthException.IDENTITY_PROVIDER_UNAVAILABLE);
+        assertThat(outage.getErrorCode()).isEqualTo(AuthError.IDENTITY_PROVIDER_UNAVAILABLE);
         assertThat(outage.isUnavailable()).isTrue();
         assertThat(outage).hasCause(cause);
         assertThat(AuthException.unavailable().isUnavailable()).isTrue();
@@ -28,11 +28,11 @@ class AuthExceptionTest {
 
     @Test
     void aCopyIsTheSameRefusalCausedByTheOriginal() {
-        AuthException original = AuthException.rejected(AuthException.SIGN_IN_REJECTED, new IllegalStateException());
+        AuthException original = AuthException.rejected(AuthError.SIGN_IN_REJECTED, new IllegalStateException());
 
         AuthException copy = AuthException.copyOf(original);
 
-        assertThat(copy.getMessageKey()).isEqualTo(AuthException.SIGN_IN_REJECTED);
+        assertThat(copy.getErrorCode()).isEqualTo(AuthError.SIGN_IN_REJECTED);
         assertThat(copy).hasCause(original);
     }
 }

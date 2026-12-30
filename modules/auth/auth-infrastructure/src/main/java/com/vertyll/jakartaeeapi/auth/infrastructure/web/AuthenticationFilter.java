@@ -22,6 +22,7 @@ import com.vertyll.jakartaeeapi.auth.application.port.inbound.SessionUseCase;
 import com.vertyll.jakartaeeapi.auth.application.port.inbound.TokenAuthenticationUseCase;
 import com.vertyll.jakartaeeapi.auth.contracts.SignedInPerson;
 import com.vertyll.jakartaeeapi.auth.contracts.SignedInPrincipal;
+import com.vertyll.jakartaeeapi.auth.domain.AuthError;
 import com.vertyll.jakartaeeapi.auth.domain.AuthException;
 import com.vertyll.jakartaeeapi.auth.domain.AuthSession;
 import com.vertyll.jakartaeeapi.auth.domain.Identity;
@@ -41,7 +42,6 @@ import lombok.extern.slf4j.Slf4j;
 public class AuthenticationFilter implements ContainerRequestFilter {
     private static final String BEARER_PREFIX = "Bearer ";
     private static final Duration REFRESH_SKEW = Duration.ofSeconds(30);
-    private static final String CSRF_TOKEN_INVALID = "errors.auth.csrfTokenInvalid";
 
     private Clock clock = Clock.systemUTC();
 
@@ -90,7 +90,10 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         }
         if (CsrfTokens.requiredFor(context.getMethod()) && !carriesCsrfToken(context)) {
             log.warn("Refusing a {} without the session's CSRF token at path {}", context.getMethod(), path(context));
-            context.abortWith(Problems.response(Problems.of(Response.Status.FORBIDDEN, CSRF_TOKEN_INVALID, List.of())));
+            context.abortWith(
+                Problems
+                    .response(Problems.of(Response.Status.FORBIDDEN, AuthRequestError.CSRF_TOKEN_INVALID, List.of()))
+            );
             return;
         }
         Optional.ofNullable(fresh(session.get()))
@@ -142,10 +145,14 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             BrowserSessions.replace(request, refreshed);
             return refreshed;
         } catch (AuthException e) {
-            if (AuthException.SESSION_EXPIRED.equals(e.getMessageKey())) {
+            if (e.getErrorCode() == AuthError.SESSION_EXPIRED) {
                 BrowserSessions.end(request);
             } else {
-                log.warn("Could not refresh the session of {}: {}", current.identity().keycloakId(), e.getMessageKey());
+                log.warn(
+                    "Could not refresh the session of {}: {}",
+                    current.identity().keycloakId(),
+                    e.getErrorCode().key()
+                );
             }
             return null;
         }

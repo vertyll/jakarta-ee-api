@@ -20,6 +20,7 @@ import org.mockito.ArgumentCaptor;
 import com.vertyll.jakartaeeapi.auth.application.port.inbound.SessionUseCase;
 import com.vertyll.jakartaeeapi.auth.application.port.inbound.TokenAuthenticationUseCase;
 import com.vertyll.jakartaeeapi.auth.contracts.SignedInPrincipal;
+import com.vertyll.jakartaeeapi.auth.domain.AuthError;
 import com.vertyll.jakartaeeapi.auth.domain.AuthException;
 import com.vertyll.jakartaeeapi.auth.domain.AuthSession;
 import com.vertyll.jakartaeeapi.auth.domain.Identity;
@@ -202,7 +203,7 @@ class AuthenticationFilterTest {
         when(context.getHeaderString(FetchMetadata.FETCH_SITE_HEADER)).thenReturn("same-origin");
         AuthSession expiring = session("access", NOW.plusSeconds(10));
         BrowserSessions.establish(browser.request(), expiring);
-        when(sessions.refresh(expiring)).thenThrow(AuthException.rejected(AuthException.SESSION_EXPIRED));
+        when(sessions.refresh(expiring)).thenThrow(AuthException.rejected(AuthError.SESSION_EXPIRED));
 
         filter.filter(context);
 

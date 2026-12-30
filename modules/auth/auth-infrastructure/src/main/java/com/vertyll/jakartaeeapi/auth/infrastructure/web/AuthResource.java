@@ -134,7 +134,7 @@ public class AuthResource {
                     BrowserSessions.establish(request, sessions.signIn(code, transaction.get().codeVerifier()));
             return redirectToApp(null).header(HttpHeaders.SET_COOKIE, csrfCookie(request, csrfToken)).build();
         } catch (AuthException e) {
-            log.warn("Sign-in could not be completed: {}", e.getMessageKey());
+            log.warn("Sign-in could not be completed: {}", e.getErrorCode().key());
             return redirectToApp(SIGN_IN_FAILED).build();
         }
     }

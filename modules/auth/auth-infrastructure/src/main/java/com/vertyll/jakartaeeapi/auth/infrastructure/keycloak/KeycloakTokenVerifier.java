@@ -15,6 +15,7 @@ import jakarta.inject.Singleton;
 import org.jspecify.annotations.Nullable;
 
 import com.vertyll.jakartaeeapi.auth.application.port.outbound.TokenVerifier;
+import com.vertyll.jakartaeeapi.auth.domain.AuthError;
 import com.vertyll.jakartaeeapi.auth.domain.AuthException;
 import com.vertyll.jakartaeeapi.auth.domain.Identity;
 
@@ -55,7 +56,7 @@ public class KeycloakTokenVerifier implements TokenVerifier {
             JWTClaimsSet claims = processor.process(token, null);
             return new VerifiedToken(identity(claims), expiry(claims));
         } catch (ParseException | BadJOSEException | JOSEException e) {
-            throw AuthException.rejected(AuthException.TOKEN_INVALID, e);
+            throw AuthException.rejected(AuthError.TOKEN_INVALID, e);
         }
     }
 

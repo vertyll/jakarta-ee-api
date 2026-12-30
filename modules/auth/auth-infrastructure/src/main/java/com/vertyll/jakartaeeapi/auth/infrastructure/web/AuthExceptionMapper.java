@@ -40,8 +40,8 @@ public class AuthExceptionMapper implements ExceptionMapper<AuthException> {
         if (exception.isUnavailable()) {
             log.error("Keycloak unavailable at path {}", path, exception);
         } else {
-            log.warn("Authentication refused {} at path {}", exception.getMessageKey(), path);
+            log.warn("Authentication refused {} at path {}", exception.getErrorCode().key(), path);
         }
-        return Problems.response(Problems.of(status, exception.getMessageKey(), Arrays.asList(exception.getArgs())));
+        return Problems.response(Problems.of(status, exception.getErrorCode(), Arrays.asList(exception.getArgs())));
     }
 }

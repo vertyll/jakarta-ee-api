@@ -9,6 +9,7 @@ import jakarta.ws.rs.core.UriInfo;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 
+import com.vertyll.jakartaeeapi.common.problem.CommonError;
 import com.vertyll.jakartaeeapi.common.problem.Problems;
 
 import lombok.extern.slf4j.Slf4j;
@@ -25,11 +26,10 @@ public class GenericExceptionMapper implements ExceptionMapper<Exception> {
         String path = uriInfo.getPath();
         if (exception instanceof WebApplicationException webException) {
             Response.StatusType status = webException.getResponse().getStatusInfo();
-            String key = Problems.STATUS_PREFIX + status.getStatusCode();
             log.warn("Request to {} failed with {}", path, status.getStatusCode());
-            return Problems.response(Problems.of(status, key, List.of()));
+            return Problems.response(Problems.ofStatus(status));
         }
         log.error("Unexpected error at path {}", path, exception);
-        return Problems.response(Problems.of(Response.Status.INTERNAL_SERVER_ERROR, Problems.UNEXPECTED, List.of()));
+        return Problems.response(Problems.of(Response.Status.INTERNAL_SERVER_ERROR, CommonError.UNEXPECTED, List.of()));
     }
 }

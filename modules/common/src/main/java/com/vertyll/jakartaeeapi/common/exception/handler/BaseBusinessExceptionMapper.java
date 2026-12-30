@@ -30,12 +30,12 @@ public class BaseBusinessExceptionMapper implements ExceptionMapper<BaseBusiness
                 : Response.Status.BAD_REQUEST;
 
         if (status.getFamily() == Response.Status.Family.SERVER_ERROR) {
-            log.error("Server error {} at path {}", exception.getMessageKey(), path, exception);
+            log.error("Server error {} at path {}", exception.getErrorCode().key(), path, exception);
         } else {
-            log.warn("Business exception {} at path {}", exception.getMessageKey(), path);
+            log.warn("Business exception {} at path {}", exception.getErrorCode().key(), path);
         }
 
-        ProblemDetail problem = Problems.of(status, exception.getMessageKey(), Arrays.asList(exception.getArgs()));
+        ProblemDetail problem = Problems.of(status, exception.getErrorCode(), Arrays.asList(exception.getArgs()));
         if (exception instanceof ValidationErrorProvider provider) {
             problem = problem.withErrors(provider.getValidationErrors());
         }

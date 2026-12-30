@@ -15,6 +15,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.vertyll.jakartaeeapi.common.exception.BaseBusinessException;
+import com.vertyll.jakartaeeapi.common.exception.ErrorCode;
 import com.vertyll.jakartaeeapi.common.exception.HttpStatusProvider;
 import com.vertyll.jakartaeeapi.common.exception.ValidationErrorProvider;
 import com.vertyll.jakartaeeapi.common.problem.ProblemDetail;
@@ -24,7 +25,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class BaseBusinessExceptionMapperTest {
-    private static final String KEY = "errors.order.closed";
+    private static final ErrorCode CODE = () -> "errors.order.closed";
 
     @Mock
     private UriInfo uriInfo;
@@ -39,10 +40,10 @@ class BaseBusinessExceptionMapperTest {
 
     @Test
     void aRefusalThatNamesNoStatusIsABadRequest() {
-        try (Response response = mapper.toResponse(new Refused(KEY))) {
+        try (Response response = mapper.toResponse(new Refused(CODE))) {
             assertThat(response.getStatus()).isEqualTo(400);
             ProblemDetail problem = (ProblemDetail) response.getEntity();
-            assertThat(problem.code()).isEqualTo(KEY);
+            assertThat(problem.code()).isEqualTo(CODE.key());
         }
     }
 
@@ -62,7 +63,7 @@ class BaseBusinessExceptionMapperTest {
 
     @Test
     void theArgumentsOfTheMessageReachTheProblem() {
-        try (Response response = mapper.toResponse(new Refused(KEY, "order-1"))) {
+        try (Response response = mapper.toResponse(new Refused(CODE, "order-1"))) {
             assertThat(((ProblemDetail) response.getEntity()).args()).containsExactly("order-1");
         }
     }
@@ -78,8 +79,8 @@ class BaseBusinessExceptionMapperTest {
         @Serial
         private static final long serialVersionUID = 1L;
 
-        Refused(String key, Object... args) {
-            super(key, args);
+        Refused(ErrorCode code, Object... args) {
+            super(code, args);
         }
     }
 
@@ -90,7 +91,7 @@ class BaseBusinessExceptionMapperTest {
         private final Response.Status status;
 
         Conflict(Response.Status status) {
-            super(KEY);
+            super(CODE);
             this.status = status;
         }
 
@@ -105,7 +106,7 @@ class BaseBusinessExceptionMapperTest {
         private static final long serialVersionUID = 1L;
 
         Invalid() {
-            super(KEY);
+            super(CODE);
         }
 
         @Override

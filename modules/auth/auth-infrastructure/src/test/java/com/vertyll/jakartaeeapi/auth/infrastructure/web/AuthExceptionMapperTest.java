@@ -5,6 +5,7 @@ import jakarta.ws.rs.core.UriInfo;
 
 import org.junit.jupiter.api.Test;
 
+import com.vertyll.jakartaeeapi.auth.domain.AuthError;
 import com.vertyll.jakartaeeapi.auth.domain.AuthException;
 import com.vertyll.jakartaeeapi.common.problem.ProblemDetail;
 
@@ -17,11 +18,11 @@ class AuthExceptionMapperTest {
 
     @Test
     void aRefusedTokenIsUnauthorizedWithItsKey() {
-        try (Response response = mapper.toResponse(AuthException.rejected(AuthException.TOKEN_INVALID))) {
+        try (Response response = mapper.toResponse(AuthException.rejected(AuthError.TOKEN_INVALID))) {
             assertThat(response.getStatus()).isEqualTo(401);
             assertThat(response.getMediaType()).hasToString(ProblemDetail.MEDIA_TYPE);
             ProblemDetail problem = (ProblemDetail) response.getEntity();
-            assertThat(problem.code()).isEqualTo(AuthException.TOKEN_INVALID);
+            assertThat(problem.code()).isEqualTo(AuthError.TOKEN_INVALID.key());
         }
     }
 
@@ -30,7 +31,7 @@ class AuthExceptionMapperTest {
         try (Response response = mapper.toResponse(AuthException.unavailable())) {
             assertThat(response.getStatus()).isEqualTo(503);
             assertThat(((ProblemDetail) response.getEntity()).code())
-                .isEqualTo(AuthException.IDENTITY_PROVIDER_UNAVAILABLE);
+                .isEqualTo(AuthError.IDENTITY_PROVIDER_UNAVAILABLE.key());
         }
     }
 

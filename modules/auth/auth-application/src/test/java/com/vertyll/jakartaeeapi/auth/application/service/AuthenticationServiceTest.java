@@ -9,6 +9,7 @@ import com.vertyll.jakartaeeapi.auth.application.port.outbound.TokenEndpoint;
 import com.vertyll.jakartaeeapi.auth.application.port.outbound.TokenVerifier;
 import com.vertyll.jakartaeeapi.auth.contracts.SignedInAccounts;
 import com.vertyll.jakartaeeapi.auth.contracts.SignedInPerson;
+import com.vertyll.jakartaeeapi.auth.domain.AuthError;
 import com.vertyll.jakartaeeapi.auth.domain.AuthException;
 import com.vertyll.jakartaeeapi.auth.domain.AuthSession;
 import com.vertyll.jakartaeeapi.auth.domain.Identity;
@@ -60,11 +61,11 @@ class AuthenticationServiceTest {
     @Test
     void aTokenThatDoesNotVerifyRejectsTheSignInBeforeAnyAccountIsTouched() {
         when(tokens.exchange("code", "verifier")).thenReturn(ISSUED);
-        when(verifier.verify("access")).thenThrow(AuthException.rejected(AuthException.TOKEN_INVALID));
+        when(verifier.verify("access")).thenThrow(AuthException.rejected(AuthError.TOKEN_INVALID));
 
         assertThatThrownBy(() -> service.signIn("code", "verifier")).isInstanceOfSatisfying(
             AuthException.class,
-            e -> assertThat(e.getMessageKey()).isEqualTo(AuthException.SIGN_IN_REJECTED)
+            e -> assertThat(e.getErrorCode()).isEqualTo(AuthError.SIGN_IN_REJECTED)
         );
         verify(accounts, never()).signedIn(any());
     }
@@ -72,12 +73,12 @@ class AuthenticationServiceTest {
     @Test
     void aRefreshedTokenThatDoesNotVerifyEndsTheSession() {
         when(tokens.refresh("refresh")).thenReturn(new TokenPair("access-2", "refresh-2"));
-        when(verifier.verify("access-2")).thenThrow(AuthException.rejected(AuthException.TOKEN_INVALID));
+        when(verifier.verify("access-2")).thenThrow(AuthException.rejected(AuthError.TOKEN_INVALID));
         AuthSession session = new AuthSession(IDENTITY, "access", "refresh", EXPIRY);
 
         assertThatThrownBy(() -> service.refresh(session)).isInstanceOfSatisfying(
             AuthException.class,
-            e -> assertThat(e.getMessageKey()).isEqualTo(AuthException.SESSION_EXPIRED)
+            e -> assertThat(e.getErrorCode()).isEqualTo(AuthError.SESSION_EXPIRED)
         );
     }
 

@@ -10,6 +10,7 @@ import jakarta.ws.rs.core.Response;
 import org.junit.jupiter.api.Test;
 
 import com.vertyll.jakartaeeapi.auth.application.port.inbound.SessionUseCase;
+import com.vertyll.jakartaeeapi.auth.domain.AuthError;
 import com.vertyll.jakartaeeapi.auth.domain.AuthException;
 import com.vertyll.jakartaeeapi.auth.domain.AuthSession;
 import com.vertyll.jakartaeeapi.auth.domain.Identity;
@@ -92,7 +93,7 @@ class AuthResourceFlowTest {
 
         SignInTransaction transaction = BrowserSessions.begin(browser.request());
         when(sessions.signIn("code", transaction.codeVerifier()))
-            .thenThrow(AuthException.rejected(AuthException.SIGN_IN_REJECTED));
+            .thenThrow(AuthException.rejected(AuthError.SIGN_IN_REJECTED));
         assertThat(location(resource.callback("code", transaction.state(), null, browser.request())))
             .isEqualTo(URI.create("http://app.test/?error=sign_in_failed"));
         assertThat(BrowserSessions.current(browser.request())).isEmpty();

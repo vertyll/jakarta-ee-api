@@ -20,13 +20,15 @@ import jakarta.ws.rs.ext.Provider;
 
 import org.jspecify.annotations.Nullable;
 
+import com.vertyll.jakartaeeapi.common.exception.ErrorCode;
+import com.vertyll.jakartaeeapi.common.problem.CommonError;
 import com.vertyll.jakartaeeapi.common.problem.Problems;
 
 @Provider
 @Priority(Priorities.AUTHORIZATION)
 public class RoleAuthorizationFilter implements ContainerRequestFilter {
     private static final Refusal UNAUTHENTICATED =
-            new Refusal(Response.Status.UNAUTHORIZED, Problems.AUTHENTICATION_REQUIRED);
+            new Refusal(Response.Status.UNAUTHORIZED, CommonError.AUTHENTICATION_REQUIRED);
 
     @Context
     private ResourceInfo resource;
@@ -49,7 +51,7 @@ public class RoleAuthorizationFilter implements ContainerRequestFilter {
         }
         refusal(rule(method, type), context.getSecurityContext()).ifPresent(
             refusal -> context
-                .abortWith(Problems.response(Problems.of(refusal.status(), refusal.messageKey(), List.of())))
+                .abortWith(Problems.response(Problems.of(refusal.status(), refusal.errorCode(), List.of())))
         );
     }
 
@@ -57,7 +59,7 @@ public class RoleAuthorizationFilter implements ContainerRequestFilter {
         boolean signedIn = security != null && security.getUserPrincipal() != null;
         return switch (rule.kind()) {
             case PERMIT_ALL -> Optional.empty();
-            case DENY_ALL -> Optional.of(new Refusal(Response.Status.FORBIDDEN, Problems.ACCESS_DENIED));
+            case DENY_ALL -> Optional.of(new Refusal(Response.Status.FORBIDDEN, CommonError.ACCESS_DENIED));
             case AUTHENTICATED -> signedIn ? Optional.empty() : Optional.of(UNAUTHENTICATED);
             case ROLES -> rolesRefusal(rule, security, signedIn);
         };
@@ -68,7 +70,7 @@ public class RoleAuthorizationFilter implements ContainerRequestFilter {
             return Optional.of(UNAUTHENTICATED);
         }
         return rule.roles().stream().anyMatch(security::isUserInRole) ? Optional.empty()
-                : Optional.of(new Refusal(Response.Status.FORBIDDEN, Problems.ACCESS_DENIED));
+                : Optional.of(new Refusal(Response.Status.FORBIDDEN, CommonError.ACCESS_DENIED));
     }
 
     static Rule rule(Method method, Class<?> type) {
@@ -96,7 +98,7 @@ public class RoleAuthorizationFilter implements ContainerRequestFilter {
         AUTHENTICATED
     }
 
-    record Refusal(Response.Status status, String messageKey) {
+    record Refusal(Response.Status status, ErrorCode errorCode) {
     }
 
     record Rule(Kind kind, List<String> roles) {

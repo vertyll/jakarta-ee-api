@@ -6,6 +6,7 @@ import com.vertyll.jakartaeeapi.auth.application.port.outbound.TokenEndpoint;
 import com.vertyll.jakartaeeapi.auth.application.port.outbound.TokenVerifier;
 import com.vertyll.jakartaeeapi.auth.contracts.SignedInAccounts;
 import com.vertyll.jakartaeeapi.auth.contracts.SignedInPerson;
+import com.vertyll.jakartaeeapi.auth.domain.AuthError;
 import com.vertyll.jakartaeeapi.auth.domain.AuthException;
 import com.vertyll.jakartaeeapi.auth.domain.AuthSession;
 import com.vertyll.jakartaeeapi.auth.domain.Identity;
@@ -27,7 +28,7 @@ public final class AuthenticationService implements SessionUseCase, TokenAuthent
 
     @Override
     public AuthSession signIn(String code, String codeVerifier) {
-        AuthSession session = toSession(tokens.exchange(code, codeVerifier), AuthException.SIGN_IN_REJECTED);
+        AuthSession session = toSession(tokens.exchange(code, codeVerifier), AuthError.SIGN_IN_REJECTED);
         boolean provisioned = false;
         try {
             accounts.signedIn(person(session.identity()));
@@ -43,7 +44,7 @@ public final class AuthenticationService implements SessionUseCase, TokenAuthent
 
     @Override
     public AuthSession refresh(AuthSession session) {
-        return toSession(tokens.refresh(session.refreshToken()), AuthException.SESSION_EXPIRED);
+        return toSession(tokens.refresh(session.refreshToken()), AuthError.SESSION_EXPIRED);
     }
 
     @Override
@@ -58,7 +59,7 @@ public final class AuthenticationService implements SessionUseCase, TokenAuthent
     }
 
     /** A token the provider issued but that does not verify is refused as the step that asked for it. */
-    private AuthSession toSession(TokenPair pair, String onRejection) {
+    private AuthSession toSession(TokenPair pair, AuthError onRejection) {
         TokenVerifier.VerifiedToken verified;
         try {
             verified = verifier.verify(pair.accessToken());

@@ -26,6 +26,7 @@ import jakarta.json.bind.annotation.JsonbProperty;
 import org.jspecify.annotations.Nullable;
 
 import com.vertyll.jakartaeeapi.auth.application.port.outbound.TokenEndpoint;
+import com.vertyll.jakartaeeapi.auth.domain.AuthError;
 import com.vertyll.jakartaeeapi.auth.domain.AuthException;
 import com.vertyll.jakartaeeapi.auth.domain.TokenPair;
 import com.vertyll.jakartaeeapi.auth.infrastructure.redis.SharedRefreshes;
@@ -67,7 +68,7 @@ public class KeycloakTokenEndpoint implements TokenEndpoint {
         form.put("code", code);
         form.put("code_verifier", codeVerifier);
         form.put("redirect_uri", settings.callbackUrl());
-        return tokens(form, AuthException.SIGN_IN_REJECTED);
+        return tokens(form, AuthError.SIGN_IN_REJECTED);
     }
 
     @Override
@@ -121,10 +122,10 @@ public class KeycloakTokenEndpoint implements TokenEndpoint {
         Map<String, String> form = form();
         form.put(GRANT_TYPE, REFRESH_TOKEN);
         form.put(REFRESH_TOKEN, refreshToken);
-        return sharedRefreshes.refresh(refreshToken, () -> tokens(form, AuthException.SESSION_EXPIRED));
+        return sharedRefreshes.refresh(refreshToken, () -> tokens(form, AuthError.SESSION_EXPIRED));
     }
 
-    private TokenPair tokens(Map<String, String> form, String onRejection) {
+    private TokenPair tokens(Map<String, String> form, AuthError onRejection) {
         HttpResponse<String> response;
         try {
             response = send(settings.endpoint("token"), form);
