@@ -22,7 +22,6 @@ class AuthExceptionMapperTest {
             assertThat(response.getMediaType()).hasToString(ProblemDetail.MEDIA_TYPE);
             ProblemDetail problem = (ProblemDetail) response.getEntity();
             assertThat(problem.code()).isEqualTo(AuthException.TOKEN_INVALID);
-            assertThat(problem.instance()).isEqualTo("/users/me");
         }
     }
 

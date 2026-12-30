@@ -37,11 +37,8 @@ public class ConstraintViolationExceptionMapper implements ExceptionMapper<Const
         }
         String path = uriInfo.getPath();
         log.warn("Validation failed at path {} with {} invalid fields", path, errors.size());
-        return Problems.response(
-            Problems.of(Response.Status.BAD_REQUEST, VALIDATION_FAILED, path)
-                .withCode(VALIDATION_FAILED, List.of())
-                .withErrors(errors)
-        );
+        return Problems
+            .response(Problems.of(Response.Status.BAD_REQUEST, VALIDATION_FAILED, List.of()).withErrors(errors));
     }
 
     private static String messageKey(ConstraintViolation<?> violation) {

@@ -238,7 +238,6 @@ class AuthenticationFilterTest {
             assertThat(refusal.getMediaType().toString()).isEqualTo(ProblemDetail.MEDIA_TYPE);
             ProblemDetail problem = (ProblemDetail) refusal.getEntity();
             assertThat(problem.code()).isEqualTo("errors.auth.csrfTokenInvalid");
-            assertThat(problem.instance()).isEqualTo("/users/me");
         }
         verify(tokens, never()).authenticate(any());
         verify(context, never()).setSecurityContext(any());

@@ -5,44 +5,27 @@ import java.util.Map;
 
 import org.jspecify.annotations.Nullable;
 
+/**
+ * An RFC 9457 problem document. It has no {@code detail}, as the client renders the text of {@code code}, and no {@code
+ * instance}, as {@code X-Flow-ID} names the request.
+ */
 public record ProblemDetail(
     String type,
     String title,
     int status,
-    String detail,
-    String instance,
-    @Nullable String code,
+    String code,
     @Nullable List<Object> args,
     @Nullable Map<String, List<String>> errors
 ) {
 
     public static final String MEDIA_TYPE = "application/problem+json";
 
-    private static final String DEFAULT_TYPE = "about:blank";
-
     public ProblemDetail {
-        args = args == null ? null : List.copyOf(args);
+        args = args == null || args.isEmpty() ? null : List.copyOf(args);
         errors = errors == null ? null : Map.copyOf(errors);
     }
 
-    public static ProblemDetail of(int status, String title, String detail, String instance) {
-        return new ProblemDetail(DEFAULT_TYPE, title, status, detail, instance, null, null, null);
-    }
-
-    public ProblemDetail withCode(String newCode, List<Object> newArgs) {
-        return new ProblemDetail(
-            type,
-            title,
-            status,
-            detail,
-            instance,
-            newCode,
-            newArgs.isEmpty() ? null : newArgs,
-            errors
-        );
-    }
-
     public ProblemDetail withErrors(Map<String, List<String>> newErrors) {
-        return new ProblemDetail(type, title, status, detail, instance, code, args, newErrors);
+        return new ProblemDetail(type, title, status, code, args, newErrors);
     }
 }

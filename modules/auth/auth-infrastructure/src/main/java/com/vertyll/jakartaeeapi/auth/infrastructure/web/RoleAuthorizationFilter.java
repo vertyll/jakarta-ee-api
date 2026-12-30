@@ -25,9 +25,8 @@ import com.vertyll.jakartaeeapi.common.problem.Problems;
 @Provider
 @Priority(Priorities.AUTHORIZATION)
 public class RoleAuthorizationFilter implements ContainerRequestFilter {
-    private static final String AUTHENTICATION_REQUIRED = "errors.auth.authenticationRequired";
-    private static final String ACCESS_DENIED = "errors.auth.accessDenied";
-    private static final Refusal UNAUTHENTICATED = new Refusal(Response.Status.UNAUTHORIZED, AUTHENTICATION_REQUIRED);
+    private static final Refusal UNAUTHENTICATED =
+            new Refusal(Response.Status.UNAUTHORIZED, Problems.AUTHENTICATION_REQUIRED);
 
     @Context
     private ResourceInfo resource;
@@ -49,12 +48,8 @@ public class RoleAuthorizationFilter implements ContainerRequestFilter {
             return;
         }
         refusal(rule(method, type), context.getSecurityContext()).ifPresent(
-            refusal -> context.abortWith(
-                Problems.response(
-                    Problems.of(refusal.status(), refusal.messageKey(), context.getUriInfo().getPath())
-                        .withCode(refusal.messageKey(), List.of())
-                )
-            )
+            refusal -> context
+                .abortWith(Problems.response(Problems.of(refusal.status(), refusal.messageKey(), List.of())))
         );
     }
 
@@ -62,7 +57,7 @@ public class RoleAuthorizationFilter implements ContainerRequestFilter {
         boolean signedIn = security != null && security.getUserPrincipal() != null;
         return switch (rule.kind()) {
             case PERMIT_ALL -> Optional.empty();
-            case DENY_ALL -> Optional.of(new Refusal(Response.Status.FORBIDDEN, ACCESS_DENIED));
+            case DENY_ALL -> Optional.of(new Refusal(Response.Status.FORBIDDEN, Problems.ACCESS_DENIED));
             case AUTHENTICATED -> signedIn ? Optional.empty() : Optional.of(UNAUTHENTICATED);
             case ROLES -> rolesRefusal(rule, security, signedIn);
         };
@@ -73,7 +68,7 @@ public class RoleAuthorizationFilter implements ContainerRequestFilter {
             return Optional.of(UNAUTHENTICATED);
         }
         return rule.roles().stream().anyMatch(security::isUserInRole) ? Optional.empty()
-                : Optional.of(new Refusal(Response.Status.FORBIDDEN, ACCESS_DENIED));
+                : Optional.of(new Refusal(Response.Status.FORBIDDEN, Problems.ACCESS_DENIED));
     }
 
     static Rule rule(Method method, Class<?> type) {

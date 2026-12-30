@@ -43,7 +43,7 @@ class GenericExceptionMapperTest {
             assertThat(response.getStatus()).isEqualTo(500);
             ProblemDetail problem = (ProblemDetail) response.getEntity();
             assertThat(problem.code()).isEqualTo("errors.unexpected");
-            assertThat(problem.detail()).doesNotContain("password");
+            assertThat(problem.toString()).doesNotContain("password");
         }
     }
 }

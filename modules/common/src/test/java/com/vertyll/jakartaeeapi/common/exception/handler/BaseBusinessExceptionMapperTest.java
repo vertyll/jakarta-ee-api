@@ -43,7 +43,6 @@ class BaseBusinessExceptionMapperTest {
             assertThat(response.getStatus()).isEqualTo(400);
             ProblemDetail problem = (ProblemDetail) response.getEntity();
             assertThat(problem.code()).isEqualTo(KEY);
-            assertThat(problem.instance()).isEqualTo("/orders/1");
         }
     }
 

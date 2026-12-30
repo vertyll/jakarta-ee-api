@@ -25,4 +25,5 @@ Every document in this repository, the module it belongs to, and what it covers.
 |---------------------------------------------------------------|--------|-----------|------------------------------------------------------------------------------------------------|
 | [Cross-site requests](docs/mechanisms/cross-site-requests.md) | —      | mechanism | Why a forged request from another site cannot act with the user's session, and the CSRF token. |
 | [Error responses](docs/mechanisms/error-responses.md)         | —      | mechanism | What the API answers when it refuses a request, and how a client turns that into text.         |
+| [Problems](docs/problems.md)                                  | —      | reference | Every kind of problem the API answers with, what it means and what to do about it.             |
 | [Token refresh](docs/mechanisms/token-refresh.md)             | —      | mechanism | How the session keeps a valid access token without signing the user out when requests race.    |

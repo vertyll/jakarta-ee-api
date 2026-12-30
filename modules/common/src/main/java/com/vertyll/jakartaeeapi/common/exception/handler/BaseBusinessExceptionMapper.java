@@ -35,8 +35,7 @@ public class BaseBusinessExceptionMapper implements ExceptionMapper<BaseBusiness
             log.warn("Business exception {} at path {}", exception.getMessageKey(), path);
         }
 
-        ProblemDetail problem = Problems.of(status, exception.getMessageKey(), path)
-            .withCode(exception.getMessageKey(), Arrays.asList(exception.getArgs()));
+        ProblemDetail problem = Problems.of(status, exception.getMessageKey(), Arrays.asList(exception.getArgs()));
         if (exception instanceof ValidationErrorProvider provider) {
             problem = problem.withErrors(provider.getValidationErrors());
         }

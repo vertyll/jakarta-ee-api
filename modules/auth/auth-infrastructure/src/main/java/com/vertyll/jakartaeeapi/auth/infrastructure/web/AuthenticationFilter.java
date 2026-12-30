@@ -90,12 +90,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         }
         if (CsrfTokens.requiredFor(context.getMethod()) && !carriesCsrfToken(context)) {
             log.warn("Refusing a {} without the session's CSRF token at path {}", context.getMethod(), path(context));
-            context.abortWith(
-                Problems.response(
-                    Problems.of(Response.Status.FORBIDDEN, CSRF_TOKEN_INVALID, path(context))
-                        .withCode(CSRF_TOKEN_INVALID, List.of())
-                )
-            );
+            context.abortWith(Problems.response(Problems.of(Response.Status.FORBIDDEN, CSRF_TOKEN_INVALID, List.of())));
             return;
         }
         Optional.ofNullable(fresh(session.get()))

@@ -42,9 +42,6 @@ public class AuthExceptionMapper implements ExceptionMapper<AuthException> {
         } else {
             log.warn("Authentication refused {} at path {}", exception.getMessageKey(), path);
         }
-        return Problems.response(
-            Problems.of(status, exception.getMessageKey(), path)
-                .withCode(exception.getMessageKey(), Arrays.asList(exception.getArgs()))
-        );
+        return Problems.response(Problems.of(status, exception.getMessageKey(), Arrays.asList(exception.getArgs())));
     }
 }
